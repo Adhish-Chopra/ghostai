@@ -10,6 +10,30 @@
   console.log('%c\n   ▄▀▀▀▄\n  █ ● ● █\n  █     █\n  ▀▄▀▄▀▄▀\n\n%cyou found the source. i like you.\nteamghostai@gmail.com · dm "ghost"\n',
     'color:#ECEAE4;font-family:monospace', 'color:#8C8A85;font-family:monospace');
 
+
+  /* ---------- buttons: rolling label, sliding arrow, magnetic, glow ---------- */
+  $$('.btn').forEach((b) => {
+    const l = b.querySelector('.btn-label');
+    if (l) { const t = l.textContent; l.innerHTML = `<span class="r"><span>${t}</span><span aria-hidden="true">${t}</span></span>`; }
+    const ico = b.querySelector('.btn-ico svg');
+    if (ico) ico.after(ico.cloneNode(true));
+    b.addEventListener('pointermove', (e) => {
+      const r = b.getBoundingClientRect();
+      b.style.setProperty('--bx', (e.clientX - r.left) + 'px');
+      b.style.setProperty('--by', (e.clientY - r.top) + 'px');
+      if (fine && !reduced && b.hasAttribute('data-magnet')) {
+        const dx = (e.clientX - r.left - r.width / 2) / r.width, dy = (e.clientY - r.top - r.height / 2) / r.height;
+        b.style.transform = `translate(${dx * 8}px, ${dy * 6}px)`;
+      }
+    });
+    b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+  });
+  $$('[data-spot]').forEach((c) => c.addEventListener('pointermove', (e) => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--x', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--y', (e.clientY - r.top) + 'px');
+  }));
+
   /* ---------- reveals ---------- */
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
@@ -28,16 +52,6 @@
 
   /* ---------- nav + file counter ---------- */
   const nav = $('.nav');
-  const fileNum = $('.nav-file-num');
-  const sections = $$('[data-file]');
-  const total = String(sections.length).padStart(3, '0');
-  $('.nav-file').lastChild.textContent = ' / ' + total;
-  const secIO = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting) fileNum.textContent = 'FILE ' + e.target.dataset.file;
-    });
-  }, { rootMargin: '-45% 0px -54% 0px' });
-  sections.forEach((s) => secIO.observe(s));
 
   /* ---------- menu ---------- */
   const menuBtn = $('.menu-btn');
@@ -75,7 +89,7 @@
     addEventListener('pointermove', () => cursor.classList.add('on'), { once: true });
     document.addEventListener('mouseleave', () => cursor.classList.remove('on'));
     document.addEventListener('mouseenter', () => cursor.classList.add('on'));
-    const hot = 'a, button, summary, input, textarea, label.chip';
+    const hot = 'a, button, summary, label.chip';
     document.addEventListener('pointerover', (e) => { if (e.target.closest(hot)) cursor.classList.add('big'); });
     document.addEventListener('pointerout', (e) => { if (e.target.closest(hot)) cursor.classList.remove('big'); });
     const loop = () => {
@@ -102,10 +116,12 @@
     const r = el.getBoundingClientRect();
     return Math.min(1, Math.max(0, (innerHeight - r.top) / (r.height + innerHeight)));
   };
-  let ticking = false;
+  let ticking = false, lastY = 0;
   const onScroll = () => {
     const y = scrollY;
     nav.classList.toggle('scrolled', y > 40);
+    nav.classList.toggle('hide', y > lastY && y > 600 && !document.body.classList.contains('menu-open'));
+    lastY = y;
     if (!reduced) {
       heroGhost.style.setProperty('--sy', Math.min(y, 1200));
       const mr = merge.getBoundingClientRect();
@@ -198,8 +214,8 @@
     { lines: [['ai', 'i can replace every marketer.'], ['human', "you can't replace taste."], ['ghost', "you're both right. that's why there's only one of me."]], lesson: 'THE ERA BELONGS TO THOSE WHO HAVE BOTH.' },
     { lines: [['human', 'i need the perfect campaign. by tomorrow.'], ['ai', "done. it looks like everyone else's."], ['human', 'then i need a month.'], ['ghost', "you have until 9am. it won't look like anyone else's."]], lesson: "DON'T CHOOSE BETWEEN FAST AND ORIGINAL." },
   ];
-  const linesEl = $('.term-lines'), lessonEl = $('.term-lesson'), trNum = $('.tr-num');
-  const tabs = $$('.term-tabs button');
+  const linesEl = $('.term-lines'), lessonEl = $('.term-lesson');
+  const tabs = $$('.term-tabs button[role=tab]');
   const ghostMini = '<svg class="mini" viewBox="0 0 35.4 54" aria-hidden="true"><use href="#ghost-shape" fill="#ECEAE4"/><ellipse cx="12.6" cy="23" rx="2.4" ry="3.4" fill="#0A0A0A"/><ellipse cx="22.8" cy="23" rx="2.4" ry="3.4" fill="#FF5A26"/></svg>';
   let run = 0, current = 0, autoTimer = null, started = false;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -207,7 +223,6 @@
     const id = ++run; current = i;
     clearTimeout(autoTimer);
     tabs.forEach((b, j) => b.setAttribute('aria-selected', j === i));
-    trNum.textContent = String(i + 1).padStart(3, '0');
     linesEl.innerHTML = ''; lessonEl.classList.remove('show'); lessonEl.textContent = T[i].lesson;
     for (const [who, text] of T[i].lines) {
       if (id !== run) return;
@@ -301,7 +316,6 @@
       `i'd like to start with ${d.program}.`,
     ].join('\n');
     location.href = `mailto:teamghostai@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    $('.dm-status').textContent = 'STATUS: SEEN.';
   });
 
   /* ---------- small hauntings ---------- */

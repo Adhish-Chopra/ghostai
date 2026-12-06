@@ -19,4 +19,3 @@ python -m http.server 5173
 ## easter eggs
 type `ghost` anywhere. triple-click the logo. switch tabs.
 
-end of file.
