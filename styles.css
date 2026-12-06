@@ -29,7 +29,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .signal{color:var(--signal)}
 .body-lg{font-size:clamp(17px, 1.3vw, 19px);color:var(--soft);line-height:1.6;max-width:500px;margin:28px 0 0}
 .eyebrow{display:inline-flex;align-items:center;gap:12px;margin:0 0 28px;font:500 11.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mist)}
-.eyebrow::before{content:"";width:18px;height:1px;background:currentColor}
 .tag{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mist);margin:0}
 
 /* grain */
@@ -156,7 +155,9 @@ section{padding:clamp(110px, 13vw, 190px) 0}
 
 /* ---------- problem ---------- */
 .crowd{min-height:105vh;display:flex;align-items:flex-end}
-.crowd-wall{position:absolute;inset:-20% -10% auto -10%;height:120%;z-index:-2;
+.crowd-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(180deg, transparent 0%, #000 22%, rgba(0,0,0,.45) 50%, rgba(0,0,0,.12) 70%, transparent 90%);mask:linear-gradient(180deg, transparent 0%, #000 22%, rgba(0,0,0,.45) 50%, rgba(0,0,0,.12) 70%, transparent 90%)}
+.crowd-copy{position:relative;z-index:2}
+.crowd-wall{position:absolute;z-index:0;inset:-20% -10% auto -10%;height:120%;
   display:grid;grid-template-columns:repeat(12, 1fr);gap:12px;padding:12px;
   transform:perspective(1400px) rotateX(28deg) rotateZ(-8deg) translateY(calc(var(--cw,0) * -120px));transform-origin:center top}
 .crowd-wall .card{aspect-ratio:4/5;background:var(--card);border:1px solid #1c1c1c;border-radius:8px;padding:12px;display:flex;flex-direction:column;justify-content:space-between}
@@ -164,7 +165,7 @@ section{padding:clamp(110px, 13vw, 190px) 0}
 .crowd-wall .card i{display:block;height:4px;background:#222;margin-top:6px;border-radius:2px}
 .crowd-wall .card i:nth-of-type(2){width:70%}
 .crowd-wall .card i:nth-of-type(3){width:45%}
-.crowd-veil{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg, var(--void) 0%, rgba(10,10,10,.5) 30%, rgba(10,10,10,.78) 62%, var(--void) 92%)}
+.crowd-veil{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg, var(--void) 0%, rgba(10,10,10,.5) 25%, rgba(10,10,10,.9) 55%, var(--void) 85%)}
 
 /* ---------- what we are ---------- */
 .merge{height:240vh;position:relative}
